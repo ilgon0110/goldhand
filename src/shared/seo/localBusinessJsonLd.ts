@@ -8,8 +8,8 @@ export const localBusinessJsonLd = {
   telephone: '010-4437-0431',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: '향남읍 상신하길로328번길 26(하길리 1467) 505호',
-    addressLocality: '화성시',
+    streetAddress: '팔달구 인계로124번길 19 9층 903호',
+    addressLocality: '수원시',
     addressRegion: '경기도',
     addressCountry: 'KR',
   },

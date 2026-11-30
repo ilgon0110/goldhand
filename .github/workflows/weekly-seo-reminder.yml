@@ -2,7 +2,7 @@ name: Weekly SEO reminder
 
 # 매주 일요일 09:00 KST
 #   1) 아직 열려 있는 지난 SEO 리포트 이슈 확인 (닫혀 있으면 완료로 본다)
-#   2) 이번 주 리포트 이슈 생성 (대상: 직전에 끝난 월~일) 후 담당자 배정
+#   2) 이번 주 리포트 이슈 생성 (대상: 이번 주 월~토) 후 담당자 배정
 #      → GitHub 배정 알림이 Gmail로 간다. 밀린 리포트가 있으면 제목·본문에 표시돼 메일에도 보인다.
 # 형식: docs/seo-reports/README.md (로컬)
 on:
@@ -27,12 +27,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          # 대상 주 = 직전에 끝난 월~일 (일요일 실행이면 7일 전 일요일까지)
+          # 대상 = 가장 최근 일요일이 속한 주의 월~토 (일요일 실행이면 이번 주 월~어제)
           dow=$(date +%u)
-          back=$(( dow == 7 ? 7 : dow ))
-          end=$(date -d "-${back} days" +%F)
-          start=$(date -d "${end} -6 days" +%F)
-          week=$(date -d "${end}" +%G-W%V)
+          sunday=$(date -d "-$(( dow % 7 )) days" +%F)
+          start=$(date -d "${sunday} -6 days" +%F)
+          end=$(date -d "${sunday} -1 days" +%F)
+          week=$(date -d "${start}" +%G-W%V)
           title="${PREFIX} — ${week} (${start} ~ ${end})"
 
           # 1) 아직 열려 있는 SEO 리포트 이슈 (= 밀린 리포트)
@@ -55,7 +55,7 @@ jobs:
           body=$(cat <<EOF
           ## ${week} 주간 SEO 리포트 작성
 
-          대상 기간: **${start}(월) ~ ${end}(일)** · 비교: 직전 주
+          대상 기간: **${start}(월) ~ ${end}(토)** · 비교: 직전 주 월~토
           형식 규칙: \`docs/seo-reports/README.md\` · 양식: \`docs/seo-reports/TEMPLATE.md\`
           완료 기준: 리포트 작성과 다음 주 할 일 기록 후 **이 이슈를 닫는다.**
 

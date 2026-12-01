@@ -58,3 +58,6 @@ observability.md
 
 .vscode
 reports/
+
+# Claude Code
+.claude/

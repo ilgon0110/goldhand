@@ -18,6 +18,8 @@ import { websiteJsonLd } from '@/src/shared/seo/websiteJsonLd';
 import { Footer } from '@/src/widgets/footer';
 import { Header } from '@/src/widgets/header';
 
+const gaId = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
+
 const pretendard = localFont({
   src: [
     { path: '../public/fonts/Pretendard-Regular.subset.woff2', weight: '400', style: 'normal' },
@@ -102,6 +104,15 @@ export default async function Layout({
           <Footer />
           <ToastContainer />
         </ThemeProvider>
+        {/* 페이지 조회는 GA4 향상된 측정으로 수집한다. 라우트별 수동 조회 이벤트는 보내지 않는다. */}
+        {gaId && (
+          <>
+            <Script id="gtag-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+            </Script>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+          </>
+        )}
         <Script src="https://developers.kakao.com/sdk/js/kakao.js" strategy="lazyOnload" />
         <Script src="https://static.nid.naver.com/js/naveridlogin_js_sdk_2.0.2.js" strategy="lazyOnload" />
         <Script

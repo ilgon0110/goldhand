@@ -1,0 +1,81 @@
+name: Weekly SEO reminder
+
+# 매주 일요일 09:00 KST
+#   1) 아직 열려 있는 지난 SEO 리포트 이슈 확인 (닫혀 있으면 완료로 본다)
+#   2) 이번 주 리포트 이슈 생성 (대상: 이번 주 월~토) 후 담당자 배정
+#      → GitHub 배정 알림이 Gmail로 간다. 밀린 리포트가 있으면 제목·본문에 표시돼 메일에도 보인다.
+# 형식: docs/seo-reports/README.md (로컬)
+on:
+  schedule:
+    - cron: '0 0 * * 0' # 일요일 00:00 UTC = 09:00 KST
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TZ: Asia/Seoul
+      ASSIGNEE: ilgon0110
+      PREFIX: '[SEO] 주간 분석 필요'
+    steps:
+      - name: Check backlog and create weekly issue
+        run: |
+          set -euo pipefail
+
+          # 대상 = 가장 최근 일요일이 속한 주의 월~토 (일요일 실행이면 이번 주 월~어제)
+          dow=$(date +%u)
+          sunday=$(date -d "-$(( dow % 7 )) days" +%F)
+          start=$(date -d "${sunday} -6 days" +%F)
+          end=$(date -d "${sunday} -1 days" +%F)
+          week=$(date -d "${start}" +%G-W%V)
+          title="${PREFIX} — ${week} (${start} ~ ${end})"
+
+          # 1) 아직 열려 있는 SEO 리포트 이슈 (= 밀린 리포트)
+          issues=$(gh issue list --state all --limit 100 --search "\"${PREFIX}\" in:title" --json number,title,state)
+          if echo "$issues" | jq -e --arg w "${PREFIX} — ${week} " 'any(.[]; .title | startswith($w))' >/dev/null; then
+            echo "이미 ${week} 이슈가 있어 건너뜀"
+            exit 0
+          fi
+          backlog=$(echo "$issues" | jq -r --arg p "${PREFIX} — " \
+            '[.[] | select(.state == "OPEN" and (.title | startswith($p)))] | sort_by(.number) | .[] | "- #\(.number) \(.title)"')
+          backlog_count=$(printf '%s' "$backlog" | grep -c . || true)
+
+          backlog_section="지난 리포트는 모두 완료됐습니다."
+          if [ "$backlog_count" -gt 0 ]; then
+            title="${title} · 밀린 리포트 ${backlog_count}건"
+            backlog_section=$(printf '### ⚠ 밀린 리포트 %s건\n아직 닫히지 않은 지난 리포트입니다. 이번 주에 함께 작성하고 닫아 주세요.\n%s\n' "$backlog_count" "$backlog")
+          fi
+
+          # 2) 이번 주 이슈 생성 + 배정 (배정 알림 = 메일)
+          body=$(cat <<EOF
+          ## ${week} 주간 SEO 리포트 작성
+
+          대상 기간: **${start}(월) ~ ${end}(토)** · 비교: 직전 주 월~토
+          형식 규칙: \`docs/seo-reports/README.md\` · 양식: \`docs/seo-reports/TEMPLATE.md\`
+          완료 기준: 리포트 작성과 다음 주 할 일 기록 후 **이 이슈를 닫는다.**
+
+          ${backlog_section}
+
+          ### 수집
+          - [ ] Google Search Console 실적: 맞춤 날짜 ${start} ~ ${end}, 직전 주 비교 (합계·검색어·페이지)
+          - [ ] Google Search Console 색인 생성 > 페이지: 색인됨/미색인, 사유별 개수
+          - [ ] 네이버 서치어드바이저: 노출/클릭·색인·수집 일별 CSV, 검색 키워드/웹문서 TOP 30 표 복사
+          - [ ] GA4 트래픽 획득 > 세션 소스/매체: ${start} ~ ${end}, 직전 주 비교
+          - [ ] 원본을 \`docs/seo-reports/raw/<수집일>/\`에 저장
+
+          ### 정리
+          - [ ] \`naver_weekly.py\`로 네이버 주간 합계 계산
+          - [ ] \`data/metrics.csv\`에 \`report = ${week}\` 행 추가
+          - [ ] \`reports/${week}.md\` 작성 (TEMPLATE.md 복사)
+
+          ### 다음 주 할 일
+          - [ ] 이 이슈에 댓글로 기록
+          EOF
+          )
+          gh issue create --title "$title" --assignee "$ASSIGNEE" --body "$body"
+          echo "생성 완료 (밀린 리포트 ${backlog_count}건)"

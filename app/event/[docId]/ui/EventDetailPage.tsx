@@ -13,7 +13,6 @@ import { PinToggleButton, usePinMutation } from '@/src/entities/pin';
 import { type IUserDetailData, WithOptionalUser } from '@/src/entities/user';
 import { ViewCount } from '@/src/entities/viewCount';
 import { PostDetailHeader } from '@/src/feature/post';
-import { useScreenView } from '@/src/shared/hooks/useScreenView';
 import { Button } from '@/src/shared/ui/button';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/src/shared/ui/form';
 import { Label } from '@/src/shared/ui/label';
@@ -89,9 +88,6 @@ const EventDetailContent = ({ docId, user }: TEventDetailPageProps & { user: IUs
     deleteEvent({ docId, userId: data.data.userId });
   };
 
-  // Firebase Analytics 이벤트 로깅
-  useScreenView(`event_detail_${docId}`, 'EventDetailPage', { doc_id: docId });
-
   return (
     <>
       <PostDetailHeader
@@ -165,13 +161,7 @@ const EventDetailContent = ({ docId, user }: TEventDetailPageProps & { user: IUs
               disabled={!formValidation || user == null}
               type="submit"
             >
-              {isCommentSubmitting ? (
-                <LoadingSpinnerIcon />
-              ) : user == null ? (
-                '로그인 후 이용해주세요'
-              ) : (
-                '댓글달기'
-              )}
+              {isCommentSubmitting ? <LoadingSpinnerIcon /> : user == null ? '로그인 후 이용해주세요' : '댓글달기'}
             </Button>
           </div>
         </form>

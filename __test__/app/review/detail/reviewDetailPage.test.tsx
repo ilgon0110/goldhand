@@ -69,7 +69,6 @@ vi.mock('@/src/shared/config/firebase', () => ({
   firebaseApp: {
     auth: vi.fn(),
   },
-  firebaseAnalyticsPromise: Promise.resolve(null),
 }));
 
 beforeAll(() => {

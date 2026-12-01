@@ -9,7 +9,6 @@ import {
   SecretPostPasswordGate,
   useReservationDetailActions,
 } from '@/src/feature/reservation-detail';
-import { useScreenView } from '@/src/shared/hooks/useScreenView';
 import { LoadingSpinnerOverlay } from '@/src/shared/ui/LoadingSpinnerOverlay';
 import { ReservationCommentForm, ReservationCommentList, ReservationDetailContent } from '@/src/widgets/reservation';
 
@@ -26,8 +25,6 @@ export const ReservationDetailPage = ({ docId }: TReservationDetailPageProps) =>
     isPinned: data.data.isPinned,
     userId: data.data.userId,
   });
-
-  useScreenView(`reservation_detail_${docId}`, 'ReservationDetailPage', { doc_id: docId });
 
   if (data.response === 'ng') {
     if (data.code === 'NEEDS_PASSWORD') return <SecretPostPasswordGate docId={docId} />;

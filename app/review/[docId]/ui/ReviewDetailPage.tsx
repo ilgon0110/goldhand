@@ -9,7 +9,6 @@ import {
   useReviewDeleteFlow,
   useReviewDetailActions,
 } from '@/src/feature/review-detail';
-import { useScreenView } from '@/src/shared/hooks/useScreenView';
 import { MyAlertDialog } from '@/src/shared/ui/MyAlertDialog';
 import { Editor } from '@/src/widgets/editor';
 import { ReviewCommentSection, ReviewDetailContent } from '@/src/widgets/review';
@@ -38,8 +37,6 @@ const ReviewDetailContentWithUser = ({ docId, user }: TReviewDetailPageProps & {
   });
   const comment = useReviewComment(docId);
   const { handleEditConfirm: onEditConfirm, handleUpdateDialogOpenChange: onUpdateDialogOpenChange } = actions;
-
-  useScreenView(`review_detail_${docId}`, 'ReviewDetailPage', { doc_id: docId });
 
   return (
     <>

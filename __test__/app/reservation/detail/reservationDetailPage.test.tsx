@@ -25,10 +25,6 @@ vi.mock('next/headers', () => ({
   cookies: () => ({ set: vi.fn() }),
 }));
 
-vi.mock('@/src/shared/hooks/useScreenView', () => ({
-  useScreenView: vi.fn(),
-}));
-
 vi.mock('@/src/widgets/reservation', async () => {
   const actual = await vi.importActual('@/src/widgets/reservation');
   return {

@@ -48,7 +48,7 @@ export function MainTitle() {
           ))}
         </dl>
         <p className={cn('mt-4 text-xs text-muted-foreground', 'md:text-sm')}>
-          * 위 수치는 화성동탄점(본점) 기준입니다.
+          * 위 수치는 화성동탄점(본점)+수원직영점 기준입니다.
         </p>
       </FadeInWhenVisible>
     </div>
